@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Расписание дел</title>
+    <meta http-equiv="refresh" content="30">
+    <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<h1>Расписание дел</h1>
+
+
+<form th:action="${event} != null ? @{'/events/' + ${event.id}} : @{/events}" method="post">
+    <div>
+        <label>Название</label>
+        <input name="title" th:value="${event != null} ? ${event.title} : ''" required maxlength="255">
+    </div>
+    <div>
+        <label>Email</label>
+        <input name="email" type="email" th:value="${event != null} ? ${event.email} : ''" required>
+    </div>
+    <div class="full">
+        <label>Описание</label>
+        <textarea name="description" maxlength="500" th:text="${event != null} ? ${event.description} : ''"></textarea>
+    </div>
+    <div>
+        <label>Начало</label>
+        <input name="startTime" type="datetime-local" th:value="${event != null} ? ${#temporals.format(event.startTime, 'yyyy-MM-dd''T''HH:mm')} : ''" required>
+    </div>
+    <div>
+        <label>Окончание</label>
+        <input name="endTime" type="datetime-local" th:value="${event != null} ? ${#temporals.format(event.endTime, 'yyyy-MM-dd''T''HH:mm')} : ''" required>
+    </div>
+    <div class="full">
+        <button type="submit" th:text="${event != null} ? 'Сохранить' : 'Добавить'"></button>
+        <form th:if="${event != null}" method="get" th:action="@{'/events'}" style="display:inline">
+            <input type="hidden" name="sortBy" th:value="${sortBy}">
+            <input type="hidden" name="direction" th:value="${direction}">
+            <button type="submit">Отмена</button>
+        </form>
+    </div>
+</form>
+
+<table>
+    <thead>
+    <tr>
+        <th>Название</th>
+        <th>Описание</th>
+        <th>
+            <a th:href="@{'/events'(sortBy='startTime', direction=${(sortBy=='startTime' and direction=='asc') ? 'desc' : 'asc'})}">Начало</a>
+        </th>
+        <th>
+            <a th:href="@{'/events'(sortBy='endTime', direction=${(sortBy=='endTime' and direction=='asc') ? 'desc' : 'asc'})}">Окончание</a>
+        </th>
+        <th>Email</th>
+        <th>Напоминание отправлено</th>
+        <th></th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr th:each="e : ${events}">
+        <td th:text="${e.title}"></td>
+        <td class="muted col-desc" th:text="${e.description}"></td>
+        <td th:text="${e.startTime}"></td>
+        <td th:text="${e.endTime}"></td>
+        <td th:text="${e.email}"></td>
+        <td th:text="${e.reminderSent} ? 'Да' : 'Нет'"></td>
+        <td class="actions">
+            <form th:action="@{'/events/' + ${e.id}}" method="get" style="display:inline">
+                <input type="hidden" name="sortBy" th:value="${sortBy}">
+                <input type="hidden" name="direction" th:value="${direction}">
+                <button type="submit"
+                        th:disabled="${e.reminderSent}"
+                        th:title="${e.reminderSent} ? 'Уведомление уже отправлено' : ''">Редактировать</button>
+            </form>
+            <form th:action="@{'/events/' + ${e.id} + '/delete'}" method="post" style="display:inline" onsubmit="return confirm('Удалить событие?');">
+                <button type="submit">Удалить</button>
+            </form>
+        </td>
+    </tr>
+    </tbody>
+</table>
+
+</body>
+</html>
+

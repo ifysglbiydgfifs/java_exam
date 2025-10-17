@@ -2,6 +2,7 @@ package com.example.tasklist.service;
 
 import com.example.tasklist.model.Event;
 import com.example.tasklist.repository.EventRepository;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
@@ -24,6 +25,14 @@ public class EventService {
 	public List<Event> listAllSorted() {
 		return eventRepository.findAllByOrderByStartTimeAsc();
 	}
+
+    public List<Event> listSorted(String sortBy, String direction) {
+        String field = ("endTime".equalsIgnoreCase(sortBy)) ? "endTime" : "startTime";
+        Sort sort = "desc".equalsIgnoreCase(direction)
+                ? Sort.by(Sort.Order.desc(field))
+                : Sort.by(Sort.Order.asc(field));
+        return eventRepository.findAll(sort);
+    }
 
 	public Event getById(Long id) {
 		return eventRepository.findById(id)
@@ -71,6 +80,12 @@ public class EventService {
 		if (start == null || end == null || !end.isAfter(start)) {
 			throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Время Окончания должно быть позже Начала");
 		}
+	}
+
+	public boolean isFinished(Event event) {
+		LocalDateTime now = LocalDateTime.now();
+		LocalDateTime end = event.getEndTime();
+		return end != null && (end.isBefore(now) || end.isEqual(now));
 	}
 }
 
