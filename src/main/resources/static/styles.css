@@ -1,0 +1,20 @@
+body { font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; margin: 24px; }
+h1 { margin-top: 0; }
+form { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; max-width: 880px; margin-bottom: 16px; }
+form .full { grid-column: 1 / -1; }
+label { font-size: 12px; color: #444; display: block; margin-bottom: 4px; }
+input, textarea { width: 100%; padding: 8px; box-sizing: border-box; }
+textarea { resize: vertical; min-height: 64px; }
+table { width: 100%; border-collapse: collapse; margin-top: 12px; table-layout: fixed; }
+th, td { border-bottom: 1px solid #eee; padding: 8px; text-align: left; vertical-align: top; }
+td, th { overflow: hidden; text-overflow: ellipsis; }
+.col-desc { max-width: 420px; }
+.col-title { max-width: 240px; }
+tr:hover { background: #fafafa; }
+.actions button { margin-right: 6px; }
+.muted { color: #777; font-size: 12px; }
+.error { color: #b00020; }
+.sortable { cursor: pointer; user-select: none; }
+.sort-indicator { color: #777; font-size: 11px; margin-left: 4px; }
+
+
